@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chen's Notation ER Diagram — Database Query Performance Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+    
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #fdfcfb;
+      color: #1a1a1a;
+      overflow-x: auto;
+    }
+    
+    .diagram-svg {
+      background-color: #ffffff;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      border-radius: 12px;
+      border: 1px solid #e5e5e5;
+    }
+    
+    /* Chen's Notation Elements */
+    .entity-rect {
+      fill: #ffffff;
+      stroke: #111111;
+      stroke-width: 2.2;
+    }
+    .entity-text {
+      font-weight: 800;
+      font-size: 13px;
+      fill: #111111;
+      text-anchor: middle;
+      dominant-baseline: central;
+      letter-spacing: 0.5px;
+    }
+    
+    .rel-diamond {
+      fill: #ffffff;
+      stroke: #111111;
+      stroke-width: 2;
+    }
+    .rel-text {
+      font-size: 11px;
+      font-weight: 600;
+      fill: #222222;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    
+    .attr-oval {
+      fill: #ffffff;
+      stroke: #222222;
+      stroke-width: 1.5;
+    }
+    .attr-text {
+      font-size: 10.5px;
+      fill: #222222;
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-family: 'Space Mono', monospace;
+    }
+    .pk-attr {
+      text-decoration: underline;
+      font-weight: 700;
+    }
+    
+    .conn-line {
+      stroke: #222222;
+      stroke-width: 1.6;
+    }
+    .cardinality {
+      font-size: 12px;
+      font-weight: 800;
+      fill: #d946ef;
+      font-family: 'Space Mono', monospace;
+    }
+  </style>
+</head>
+<body class="p-4 md:p-6 flex flex-col items-center">
+
+  <div class="w-full max-w-[1300px] mb-4 flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-neutral-200 shadow-sm">
+    <div>
+      <h1 class="text-lg md:text-xl font-extrabold text-neutral-900">
+        Chen's Notation ER Diagram
+      </h1>
+      <p class="text-xs text-neutral-500">
+        Database Query Performance Analyzer and Optimization System (Entities, Attributes &amp; Cardinalities)
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="window.print()" class="px-3.5 py-1.5 text-xs font-bold bg-neutral-900 hover:bg-neutral-800 text-white rounded-lg shadow-sm transition">
+        Print / Save to PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="w-full max-w-[1300px] mb-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+    <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-neutral-200">
+      <div class="w-7 h-4 border-2 border-black bg-white rounded-xs"></div>
+      <span class="font-medium text-neutral-700"><strong>Rectangle:</strong> Entity</span>
+    </div>
+    <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-neutral-200">
+      <div class="w-4 h-4 rotate-45 border-2 border-black bg-white"></div>
+      <span class="font-medium text-neutral-700"><strong>Diamond:</strong> Relationship</span>
+    </div>
+    <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-neutral-200">
+      <div class="w-6 h-4 border border-black rounded-full bg-white"></div>
+      <span class="font-medium text-neutral-700"><strong>Oval:</strong> Attribute</span>
+    </div>
+    <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-neutral-200">
+      <span class="font-mono underline font-bold text-neutral-900">id_attr</span>
+      <span class="font-medium text-neutral-700"><strong>Underline:</strong> Primary Key</span>
+    </div>
+  </div>
+
+  <!-- SVG Diagram Canvas -->
+  <div class="w-full max-w-[1300px] overflow-x-auto pb-4">
+    <svg class="diagram-svg" viewBox="0 0 1280 920" width="1280" height="920" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- CONNECTIONS -->
+      <line class="conn-line" x1="160" y1="180" x2="60" y2="100" />
+      <line class="conn-line" x1="160" y1="180" x2="160" y2="80" />
+      <line class="conn-line" x1="160" y1="180" x2="260" y2="90" />
+      <line class="conn-line" x1="160" y1="180" x2="50" y2="180" />
+      <line class="conn-line" x1="160" y1="180" x2="60" y2="250" />
+
+      <line class="conn-line" x1="220" y1="180" x2="350" y2="180" />
+      <line class="conn-line" x1="390" y1="180" x2="520" y2="180" />
+
+      <line class="conn-line" x1="590" y1="180" x2="490" y2="80" />
+      <line class="conn-line" x1="590" y1="180" x2="590" y2="70" />
+      <line class="conn-line" x1="590" y1="180" x2="690" y2="80" />
+      <line class="conn-line" x1="590" y1="180" x2="730" y2="140" />
+      <line class="conn-line" x1="590" y1="180" x2="740" y2="210" />
+
+      <line class="conn-line" x1="160" y1="205" x2="160" y2="340" />
+      <line class="conn-line" x1="160" y1="380" x2="280" y2="470" />
+
+      <line class="conn-line" x1="590" y1="205" x2="590" y2="340" />
+      <line class="conn-line" x1="590" y1="380" x2="430" y2="470" />
+
+      <line class="conn-line" x1="360" y1="490" x2="230" y2="410" />
+      <line class="conn-line" x1="360" y1="490" x2="360" y2="390" />
+      <line class="conn-line" x1="360" y1="490" x2="480" y2="400" />
+      <line class="conn-line" x1="360" y1="490" x2="220" y2="520" />
+
+      <line class="conn-line" x1="360" y1="515" x2="360" y2="650" />
+      <line class="conn-line" x1="360" y1="690" x2="360" y2="780" />
+
+      <line class="conn-line" x1="360" y1="805" x2="230" y2="760" />
+      <line class="conn-line" x1="360" y1="805" x2="210" y2="820" />
+      <line class="conn-line" x1="360" y1="805" x2="230" y2="880" />
+      <line class="conn-line" x1="360" y1="805" x2="360" y2="885" />
+      <line class="conn-line" x1="360" y1="805" x2="490" y2="880" />
+
+      <line class="conn-line" x1="435" y1="490" x2="570" y2="490" />
+      <line class="conn-line" x1="610" y1="490" x2="745" y2="490" />
+
+      <line class="conn-line" x1="825" y1="490" x2="710" y2="390" />
+      <line class="conn-line" x1="825" y1="490" x2="810" y2="375" />
+      <line class="conn-line" x1="825" y1="490" x2="910" y2="380" />
+      <line class="conn-line" x1="825" y1="490" x2="960" y2="440" />
+      <line class="conn-line" x1="825" y1="490" x2="965" y2="520" />
+      <line class="conn-line" x1="825" y1="490" x2="770" y2="590" />
+
+      <line class="conn-line" x1="825" y1="515" x2="825" y2="650" />
+      <line class="conn-line" x1="825" y1="690" x2="825" y2="780" />
+
+      <line class="conn-line" x1="825" y1="805" x2="700" y2="760" />
+      <line class="conn-line" x1="825" y1="805" x2="685" y2="820" />
+      <line class="conn-line" x1="825" y1="805" x2="700" y2="880" />
+      <line class="conn-line" x1="825" y1="805" x2="825" y2="885" />
+
+      <line class="conn-line" x1="1100" y1="180" x2="990" y2="100" />
+      <line class="conn-line" x1="1100" y1="180" x2="1100" y2="80" />
+      <line class="conn-line" x1="1100" y1="180" x2="1200" y2="90" />
+      <line class="conn-line" x1="1100" y1="180" x2="1225" y2="170" />
+      <line class="conn-line" x1="1100" y1="180" x2="1210" y2="240" />
+      <line class="conn-line" x1="1100" y1="180" x2="1100" y2="270" />
+
+      <line class="conn-line" x1="660" y1="180" x2="840" y2="180" />
+      <line class="conn-line" x1="880" y1="180" x2="1030" y2="180" />
+
+      <!-- ENTITY RECTANGLES -->
+      <rect class="entity-rect" x="100" y="155" width="120" height="50" rx="3" />
+      <text class="entity-text" x="160" y="180">USERS</text>
+
+      <rect class="entity-rect" x="520" y="155" width="140" height="50" rx="3" />
+      <text class="entity-text" x="590" y="180">QUERY_CATALOG</text>
+
+      <rect class="entity-rect" x="285" y="465" width="150" height="50" rx="3" />
+      <text class="entity-text" x="360" y="490">BENCHMARK_RUNS</text>
+
+      <rect class="entity-rect" x="745" y="465" width="160" height="50" rx="3" />
+      <text class="entity-text" x="825" y="490">BENCHMARK_RESULTS</text>
+
+      <rect class="entity-rect" x="285" y="780" width="150" height="50" rx="3" />
+      <text class="entity-text" x="360" y="805">INDEX_EXPERIMENTS</text>
+
+      <rect class="entity-rect" x="745" y="780" width="160" height="50" rx="3" />
+      <text class="entity-text" x="825" y="805">BENCHMARK_AUDIT</text>
+
+      <rect class="entity-rect" x="1030" y="155" width="140" height="50" rx="3" />
+      <text class="entity-text" x="1100" y="180">DEMO_RECORDS</text>
+
+      <!-- RELATIONSHIP DIAMONDS -->
+      <polygon class="rel-diamond" points="370,150 410,180 370,210 330,180" />
+      <text class="rel-text" x="370" y="180">Defines</text>
+      <text class="cardinality" x="230" y="170">1</text>
+      <text class="cardinality" x="500" y="170">N</text>
+
+      <polygon class="rel-diamond" points="160,335 195,360 160,385 125,360" />
+      <text class="rel-text" x="160" y="360">Executes</text>
+      <text class="cardinality" x="170" y="225">1</text>
+      <text class="cardinality" x="270" y="455">N</text>
+
+      <polygon class="rel-diamond" points="590,335 625,360 590,385 555,360" />
+      <text class="rel-text" x="590" y="360">Evaluates</text>
+      <text class="cardinality" x="600" y="225">1</text>
+      <text class="cardinality" x="445" y="455">N</text>
+
+      <polygon class="rel-diamond" points="590,460 630,490 590,520 550,490" />
+      <text class="rel-text" x="590" y="490">Produces</text>
+      <text class="cardinality" x="445" y="480">1</text>
+      <text class="cardinality" x="725" y="480">N</text>
+
+      <polygon class="rel-diamond" points="360,645 395,670 360,695 325,670" />
+      <text class="rel-text" x="360" y="670">Tracks</text>
+      <text class="cardinality" x="370" y="535">1</text>
+      <text class="cardinality" x="370" y="765">N</text>
+
+      <polygon class="rel-diamond" points="825,645 860,670 825,695 790,670" />
+      <text class="rel-text" x="825" y="670">Triggers</text>
+      <text class="cardinality" x="835" y="535">1</text>
+      <text class="cardinality" x="835" y="765">1</text>
+
+      <polygon class="rel-diamond" points="860,150 900,180 860,210 820,180" />
+      <text class="rel-text" x="860" y="180">Scans</text>
+      <text class="cardinality" x="670" y="170">N</text>
+      <text class="cardinality" x="1010" y="170">1</text>
+
+      <!-- ATTRIBUTE OVALS -->
+      <!-- USERS -->
+      <g>
+        <ellipse class="attr-oval" cx="60" cy="100" rx="42" ry="17" />
+        <text class="attr-text pk-attr" x="60" y="100">user_id</text>
+
+        <ellipse class="attr-oval" cx="160" cy="75" rx="44" ry="17" />
+        <text class="attr-text" x="160" y="75">full_name</text>
+
+        <ellipse class="attr-oval" cx="260" cy="90" rx="38" ry="17" />
+        <text class="attr-text" x="260" y="90">email</text>
+
+        <ellipse class="attr-oval" cx="50" cy="180" rx="34" ry="17" />
+        <text class="attr-text" x="50" y="180">role</text>
+
+        <ellipse class="attr-oval" cx="60" cy="250" rx="48" ry="17" />
+        <text class="attr-text" x="60" y="250">created_at</text>
+      </g>
+
+      <!-- QUERY_CATALOG -->
+      <g>
+        <ellipse class="attr-oval" cx="490" cy="75" rx="42" ry="17" />
+        <text class="attr-text pk-attr" x="490" y="75">query_id</text>
+
+        <ellipse class="attr-oval" cx="590" cy="65" rx="48" ry="17" />
+        <text class="attr-text" x="590" y="65">query_name</text>
+
+        <ellipse class="attr-oval" cx="690" cy="80" rx="44" ry="17" />
+        <text class="attr-text" x="690" y="80">query_sql</text>
+
+        <ellipse class="attr-oval" cx="740" cy="135" rx="48" ry="17" />
+        <text class="attr-text" x="740" y="135">description</text>
+
+        <ellipse class="attr-oval" cx="745" cy="210" rx="48" ry="17" />
+        <text class="attr-text" x="745" y="210">created_at</text>
+      </g>
+
+      <!-- BENCHMARK_RUNS -->
+      <g>
+        <ellipse class="attr-oval" cx="215" cy="405" rx="38" ry="17" />
+        <text class="attr-text pk-attr" x="215" y="405">run_id</text>
+
+        <ellipse class="attr-oval" cx="360" cy="385" rx="48" ry="17" />
+        <text class="attr-text" x="360" y="385">started_at</text>
+
+        <ellipse class="attr-oval" cx="485" cy="395" rx="36" ry="17" />
+        <text class="attr-text" x="485" y="395">status</text>
+
+        <ellipse class="attr-oval" cx="215" cy="520" rx="55" ry="17" />
+        <text class="attr-text" x="215" y="520">env_note</text>
+      </g>
+
+      <!-- BENCHMARK_RESULTS -->
+      <g>
+        <ellipse class="attr-oval" cx="705" cy="385" rx="44" ry="17" />
+        <text class="attr-text pk-attr" x="705" y="385">result_id</text>
+
+        <ellipse class="attr-oval" cx="810" cy="365" rx="48" ry="17" />
+        <text class="attr-text" x="810" y="365">test_label</text>
+
+        <ellipse class="attr-oval" cx="915" cy="375" rx="48" ry="17" />
+        <text class="attr-text" x="915" y="375">elapsed_ms</text>
+
+        <ellipse class="attr-oval" cx="975" cy="435" rx="52" ry="17" />
+        <text class="attr-text" x="975" y="435">rows_returned</text>
+
+        <ellipse class="attr-oval" cx="980" cy="520" rx="52" ry="17" />
+        <text class="attr-text" x="980" y="520">plan_summary</text>
+
+        <ellipse class="attr-oval" cx="765" cy="600" rx="48" ry="17" />
+        <text class="attr-text" x="765" y="600">recorded_at</text>
+      </g>
+
+      <!-- INDEX_EXPERIMENTS -->
+      <g>
+        <ellipse class="attr-oval" cx="215" cy="755" rx="54" ry="17" />
+        <text class="attr-text pk-attr" x="215" y="755">experiment_id</text>
+
+        <ellipse class="attr-oval" cx="205" cy="820" rx="50" ry="17" />
+        <text class="attr-text" x="205" y="820">index_name</text>
+
+        <ellipse class="attr-oval" cx="225" cy="885" rx="38" ry="17" />
+        <text class="attr-text" x="225" y="885">action</text>
+
+        <ellipse class="attr-oval" cx="360" cy="895" rx="36" ry="17" />
+        <text class="attr-text" x="360" y="895">notes</text>
+
+        <ellipse class="attr-oval" cx="495" cy="885" rx="48" ry="17" />
+        <text class="attr-text" x="495" y="885">created_at</text>
+      </g>
+
+      <!-- BENCHMARK_AUDIT -->
+      <g>
+        <ellipse class="attr-oval" cx="695" cy="755" rx="42" ry="17" />
+        <text class="attr-text pk-attr" x="695" y="755">audit_id</text>
+
+        <ellipse class="attr-oval" cx="675" cy="820" rx="48" ry="17" />
+        <text class="attr-text" x="675" y="820">event_type</text>
+
+        <ellipse class="attr-oval" cx="695" cy="885" rx="48" ry="17" />
+        <text class="attr-text" x="695" y="885">event_time</text>
+
+        <ellipse class="attr-oval" cx="825" cy="895" rx="40" ry="17" />
+        <text class="attr-text" x="825" y="895">details</text>
+      </g>
+
+      <!-- DEMO_RECORDS -->
+      <g>
+        <ellipse class="attr-oval" cx="985" cy="95" rx="46" ry="17" />
+        <text class="attr-text pk-attr" x="985" y="95">record_id</text>
+
+        <ellipse class="attr-oval" cx="1100" cy="75" rx="44" ry="17" />
+        <text class="attr-text" x="1100" y="75">category</text>
+
+        <ellipse class="attr-oval" cx="1205" cy="95" rx="36" ry="17" />
+        <text class="attr-text" x="1205" y="95">status</text>
+
+        <ellipse class="attr-oval" cx="1235" cy="165" rx="40" ry="17" />
+        <text class="attr-text" x="1235" y="165">amount</text>
+
+        <ellipse class="attr-oval" cx="1225" cy="235" rx="55" ry="17" />
+        <text class="attr-text" x="1225" y="235">customer_name</text>
+
+        <ellipse class="attr-oval" cx="1100" cy="280" rx="48" ry="17" />
+        <text class="attr-text" x="1100" y="280">created_at</text>
+      </g>
+
+    </svg>
+  </div>
+
+</body>
+</html>
