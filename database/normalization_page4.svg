@@ -1,0 +1,83 @@
+<svg viewBox="0 0 940 1250" width="940" height="1250" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <text x="50" y="45" font-size="15" font-weight="bold" fill="#555555" font-family="Times New Roman, serif">CHAPTER 4: NORMALIZATION</text>
+  <text x="890" y="45" font-size="14" fill="#555555" text-anchor="end" font-family="Times New Roman, serif">Page 4</text>
+  <line x1="50" y1="58" x2="890" y2="58" stroke="#cccccc" stroke-width="1" />
+  <text x="50" y="95" font-size="17" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">BENCHMARK_AUDIT</text>
+  <text x="50" y="115" font-size="13" fill="#333333" font-family="Times New Roman, serif"><tspan font-weight="bold">Attributes:</tspan> audit_id, result_id, event_type, event_time, details</text>
+  <rect x="50" y="129" width="95" height="34" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="97.5" y="150.5" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">audit_id</text>
+  <line x1="68.7" y1="153.5" x2="126.3" y2="153.5" stroke="#000000" stroke-width="1.4" />
+  <rect x="145" y="129" width="95" height="34" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="192.5" y="150.5" font-size="12.5" font-weight="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">result_id</text>
+  <rect x="240" y="129" width="115" height="34" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="297.5" y="150.5" font-size="12.5" font-weight="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">event_type</text>
+  <rect x="355" y="129" width="115" height="34" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="412.5" y="150.5" font-size="12.5" font-weight="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">event_time</text>
+  <rect x="470" y="129" width="140" height="34" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="540.0" y="150.5" font-size="12.5" font-weight="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">details</text>
+  <line x1="97.5" y1="163" x2="97.5" y2="183" stroke="#000000" stroke-width="1.5" />
+  <line x1="97.5" y1="183" x2="540.0" y2="183" stroke="#000000" stroke-width="1.5" />
+  <line x1="192.5" y1="183" x2="192.5" y2="163" stroke="#000000" stroke-width="1.5" />
+  <polygon points="189.0,168.5 196.0,168.5 192.5,163" fill="#000000" />
+  <line x1="297.5" y1="183" x2="297.5" y2="163" stroke="#000000" stroke-width="1.5" />
+  <polygon points="294.0,168.5 301.0,168.5 297.5,163" fill="#000000" />
+  <line x1="412.5" y1="183" x2="412.5" y2="163" stroke="#000000" stroke-width="1.5" />
+  <polygon points="409.0,168.5 416.0,168.5 412.5,163" fill="#000000" />
+  <line x1="540.0" y1="183" x2="540.0" y2="163" stroke="#000000" stroke-width="1.5" />
+  <polygon points="536.5,168.5 543.5,168.5 540.0,163" fill="#000000" />
+  <text x="50" y="207" font-size="14" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">FD7: {audit_id} → {result_id, event_type, event_time, details}</text>
+  <text x="50" y="227" font-size="13.5" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">✓ 1NF:</text>
+  <text x="50" y="243" font-size="13" fill="#111111" font-family="Times New Roman, serif">Audit trigger event records and timestamps hold atomic values without repeating groups.</text>
+  <text x="50" y="265" font-size="13.5" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">✓ 2NF:</text>
+  <text x="50" y="281" font-size="13" fill="#111111" font-family="Times New Roman, serif">The relation is in 2NF because:</text>
+  <text x="65" y="297" font-size="13" fill="#111111" font-family="Times New Roman, serif">• It is in 1NF</text>
+  <text x="65" y="313" font-size="13" fill="#111111" font-family="Times New Roman, serif">• Primary key is audit_id (single attribute)</text>
+  <text x="65" y="329" font-size="13" fill="#111111" font-family="Times New Roman, serif">• All audit attributes are fully functionally dependent on audit_id, ensuring no partial dependencies exist.</text>
+  <text x="50" y="351" font-size="13.5" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">✓ 3NF:</text>
+  <text x="50" y="367" font-size="13" fill="#111111" font-family="Times New Roman, serif">The BENCHMARK_AUDIT relation is in 3NF because:</text>
+  <text x="65" y="383" font-size="13" fill="#111111" font-family="Times New Roman, serif">• It is in 2NF</text>
+  <text x="65" y="399" font-size="13" fill="#111111" font-family="Times New Roman, serif">• Zero transitive dependencies exist.</text>
+  <text x="50" y="439" font-size="17" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">DEMO_RECORDS</text>
+  <text x="50" y="459" font-size="13" fill="#333333" font-family="Times New Roman, serif"><tspan font-weight="bold">Attributes:</tspan> record_id, category, status, amount, customer_name, created_at</text>
+  <rect x="50" y="473" width="100" height="34" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="100.0" y="494.5" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">record_id</text>
+  <line x1="67.6" y1="497.5" x2="132.4" y2="497.5" stroke="#000000" stroke-width="1.4" />
+  <rect x="150" y="473" width="110" height="34" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="205.0" y="494.5" font-size="12.5" font-weight="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">category</text>
+  <rect x="260" y="473" width="85" height="34" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="302.5" y="494.5" font-size="12.5" font-weight="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">status</text>
+  <rect x="345" y="473" width="90" height="34" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="390.0" y="494.5" font-size="12.5" font-weight="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">amount</text>
+  <rect x="435" y="473" width="145" height="34" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="507.5" y="494.5" font-size="12.5" font-weight="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">customer_name</text>
+  <rect x="580" y="473" width="115" height="34" fill="#ffffff" stroke="#000000" stroke-width="1.6" />
+  <text x="637.5" y="494.5" font-size="12.5" font-weight="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">created_at</text>
+  <line x1="100.0" y1="507" x2="100.0" y2="527" stroke="#000000" stroke-width="1.5" />
+  <line x1="100.0" y1="527" x2="637.5" y2="527" stroke="#000000" stroke-width="1.5" />
+  <line x1="205.0" y1="527" x2="205.0" y2="507" stroke="#000000" stroke-width="1.5" />
+  <polygon points="201.5,512.5 208.5,512.5 205.0,507" fill="#000000" />
+  <line x1="302.5" y1="527" x2="302.5" y2="507" stroke="#000000" stroke-width="1.5" />
+  <polygon points="299.0,512.5 306.0,512.5 302.5,507" fill="#000000" />
+  <line x1="390.0" y1="527" x2="390.0" y2="507" stroke="#000000" stroke-width="1.5" />
+  <polygon points="386.5,512.5 393.5,512.5 390.0,507" fill="#000000" />
+  <line x1="507.5" y1="527" x2="507.5" y2="507" stroke="#000000" stroke-width="1.5" />
+  <polygon points="504.0,512.5 511.0,512.5 507.5,507" fill="#000000" />
+  <line x1="637.5" y1="527" x2="637.5" y2="507" stroke="#000000" stroke-width="1.5" />
+  <polygon points="634.0,512.5 641.0,512.5 637.5,507" fill="#000000" />
+  <text x="50" y="551" font-size="14" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">FD8: {record_id} → {category, status, amount, customer_name, created_at}</text>
+  <text x="50" y="571" font-size="13.5" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">✓ 1NF:</text>
+  <text x="50" y="587" font-size="13" fill="#111111" font-family="Times New Roman, serif">Workload benchmark dataset rows consist purely of atomic, scalar attributes.</text>
+  <text x="50" y="609" font-size="13.5" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">✓ 2NF:</text>
+  <text x="50" y="625" font-size="13" fill="#111111" font-family="Times New Roman, serif">The relation is in 2NF because:</text>
+  <text x="65" y="641" font-size="13" fill="#111111" font-family="Times New Roman, serif">• It is in 1NF</text>
+  <text x="65" y="657" font-size="13" fill="#111111" font-family="Times New Roman, serif">• Primary key is record_id (single attribute)</text>
+  <text x="65" y="673" font-size="13" fill="#111111" font-family="Times New Roman, serif">• All non-prime attributes depend entirely on record_id; no partial dependencies exist.</text>
+  <text x="50" y="695" font-size="13.5" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">✓ 3NF:</text>
+  <text x="50" y="711" font-size="13" fill="#111111" font-family="Times New Roman, serif">The DEMO_RECORDS relation is in 3NF because:</text>
+  <text x="65" y="727" font-size="13" fill="#111111" font-family="Times New Roman, serif">• It is in 2NF</text>
+  <text x="65" y="743" font-size="13" fill="#111111" font-family="Times New Roman, serif">• No transitive dependencies exist between non-key fields.</text>
+  <line x1="50" y1="1200" x2="890" y2="1200" stroke="#cccccc" stroke-width="1" />
+  <text x="50" y="1220" font-size="12" fill="#555555" font-family="Times New Roman, serif">Database Query Performance Analyzer and Optimization System</text>
+  <text x="890" y="1220" font-size="12" fill="#555555" text-anchor="end" font-family="Times New Roman, serif">Page 4</text>
+</svg>
