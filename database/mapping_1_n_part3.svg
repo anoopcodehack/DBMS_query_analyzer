@@ -1,0 +1,102 @@
+<svg viewBox="0 0 940 1020" width="940" height="1020" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <text x="50" y="55" font-size="15.5" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">5. BENCHMARK_RUNS → INDEX_EXPERIMENTS (1:N)</text>
+  <text x="75" y="78" font-size="14" fill="#111111" font-family="Times New Roman, serif">One benchmark run tests multiple B-Tree index actions (Baseline Full Table Scan vs Indexed Lookup).</text>
+  <text x="50" y="115" font-size="16" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">BENCHMARK_RUNS</text>
+  <rect x="50" y="125" width="140" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="120.0" y="147.5" font-size="13" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">run_id</text>
+  <line x1="97.5" y1="151.0" x2="142.5" y2="151.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="190" y="125" width="95" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="237.5" y="147.5" font-size="13" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">query_id</text>
+  <rect x="285" y="125" width="90" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="330.0" y="147.5" font-size="13" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">user_id</text>
+  <rect x="375" y="125" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="432.5" y="147.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">started_at</text>
+  <rect x="490" y="125" width="165" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="572.5" y="147.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">environment_note</text>
+  <rect x="655" y="125" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="697.5" y="147.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">status</text>
+  <text x="50" y="225" font-size="16" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">INDEX_EXPERIMENTS</text>
+  <rect x="50" y="235" width="155" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="127.5" y="257.5" font-size="13" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">experiment_id</text>
+  <line x1="78.8" y1="261.0" x2="176.2" y2="261.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="205" y="235" width="90" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="250.0" y="257.5" font-size="13" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">run_id</text>
+  <rect x="295" y="235" width="125" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="357.5" y="257.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">index_name</text>
+  <rect x="420" y="235" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="462.5" y="257.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">action</text>
+  <rect x="505" y="235" width="100" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="555.0" y="257.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">notes</text>
+  <rect x="605" y="235" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="662.5" y="257.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">created_at</text>
+  <polyline points="250.0,235 250.0,200 120.0,200 120.0,161" fill="none" stroke="#000000" stroke-width="1.6" />
+  <polygon points="115.5,168 124.5,168 120.0,161" fill="#000000" />
+  <text x="50" y="375" font-size="15.5" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">6. BENCHMARK_RUNS → OPTIMIZATION_SUGGESTIONS (1:N)</text>
+  <text x="75" y="398" font-size="14" fill="#111111" font-family="Times New Roman, serif">One benchmark run evaluates query plans and generates multiple automated tuning recommendations.</text>
+  <text x="50" y="435" font-size="16" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">BENCHMARK_RUNS</text>
+  <rect x="50" y="445" width="140" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="120.0" y="467.5" font-size="13" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">run_id</text>
+  <line x1="97.5" y1="471.0" x2="142.5" y2="471.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="190" y="445" width="95" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="237.5" y="467.5" font-size="13" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">query_id</text>
+  <rect x="285" y="445" width="90" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="330.0" y="467.5" font-size="13" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">user_id</text>
+  <rect x="375" y="445" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="432.5" y="467.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">started_at</text>
+  <rect x="490" y="445" width="165" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="572.5" y="467.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">environment_note</text>
+  <rect x="655" y="445" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="697.5" y="467.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">status</text>
+  <text x="50" y="545" font-size="16" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">OPTIMIZATION_SUGGESTIONS</text>
+  <rect x="50" y="555" width="195" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="147.5" y="577.5" font-size="13" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">suggestion_id</text>
+  <line x1="98.8" y1="581.0" x2="196.2" y2="581.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="245" y="555" width="90" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="290.0" y="577.5" font-size="13" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">run_id</text>
+  <rect x="335" y="555" width="155" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="412.5" y="577.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">suggestion_text</text>
+  <rect x="490" y="555" width="105" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="542.5" y="577.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">rationale</text>
+  <rect x="595" y="555" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="637.5" y="577.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">status</text>
+  <rect x="680" y="555" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="737.5" y="577.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">created_at</text>
+  <polyline points="290.0,555 290.0,520 120.0,520 120.0,481" fill="none" stroke="#000000" stroke-width="1.6" />
+  <polygon points="115.5,488 124.5,488 120.0,481" fill="#000000" />
+  <text x="50" y="695" font-size="15.5" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">7. BENCHMARK_RESULTS → BENCHMARK_AUDIT (1:N)</text>
+  <text x="75" y="718" font-size="14" fill="#111111" font-family="Times New Roman, serif">One benchmark result generates automated audit log records via the database trigger.</text>
+  <text x="50" y="755" font-size="16" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">BENCHMARK_RESULTS</text>
+  <rect x="50" y="765" width="155" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="127.5" y="787.5" font-size="13" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">result_id</text>
+  <line x1="93.8" y1="791.0" x2="161.2" y2="791.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="205" y="765" width="90" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="250.0" y="787.5" font-size="13" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">run_id</text>
+  <rect x="295" y="765" width="105" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="347.5" y="787.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">test_label</text>
+  <rect x="400" y="765" width="105" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="452.5" y="787.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">elapsed_ms</text>
+  <rect x="505" y="765" width="125" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="567.5" y="787.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">rows_returned</text>
+  <rect x="630" y="765" width="125" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="692.5" y="787.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">plan_summary</text>
+  <rect x="755" y="765" width="110" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="810.0" y="787.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">recorded_at</text>
+  <text x="50" y="865" font-size="16" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">BENCHMARK_AUDIT</text>
+  <rect x="50" y="875" width="145" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="122.5" y="897.5" font-size="13" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">audit_id</text>
+  <line x1="92.5" y1="901.0" x2="152.5" y2="901.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="195" y="875" width="95" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="242.5" y="897.5" font-size="13" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">result_id</text>
+  <rect x="290" y="875" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="347.5" y="897.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">event_type</text>
+  <rect x="405" y="875" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="462.5" y="897.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">event_time</text>
+  <rect x="520" y="875" width="140" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="590.0" y="897.5" font-size="13" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">details</text>
+  <polyline points="242.5,875 242.5,840 127.5,840 127.5,801" fill="none" stroke="#000000" stroke-width="1.6" />
+  <polygon points="123.0,808 132.0,808 127.5,801" fill="#000000" />
+  <line x1="50" y1="970" x2="890" y2="970" stroke="#cccccc" stroke-width="1" />
+  <text x="50" y="990" font-size="12" fill="#555555" font-family="Times New Roman, serif">Database Query Performance Analyzer and Optimization System</text>
+  <text x="880" y="990" font-size="12" fill="#555555" text-anchor="end" font-family="Times New Roman, serif">Page 3</text>
+</svg>
