@@ -1,0 +1,119 @@
+<svg viewBox="0 0 940 1280" width="940" height="1280" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="940" height="1280" fill="#ffffff" />
+  <text x="50" y="50" font-size="22" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">3.2 RELATIONAL SCHEMA</text>
+  <text x="50" y="82" font-size="17" font-weight="bold" fill="#000000" font-family="Times New Roman, serif">3.2.1 Mapping of Regular Entity Types</text>
+  <text x="50" y="112" font-size="14" fill="#000000" font-family="Times New Roman, serif">For every entity in the ER diagram, a separate relation (table) is created in the relational schema.</text>
+  <text x="50" y="132" font-size="14" fill="#000000" font-family="Times New Roman, serif">Each relation contains its respective attributes along with a clearly identified primary key. The</text>
+  <text x="50" y="152" font-size="14" fill="#000000" font-family="Times New Roman, serif">following figures show the mapping of all regular entities in the system.</text>
+  <text x="50" y="195" font-size="17" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">USERS</text>
+  <rect x="50" y="205" width="90" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="95.0" y="227.5" font-size="13.5" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">user_id</text>
+  <line x1="68.8" y1="231.0" x2="121.2" y2="231.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="140" y="205" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="197.5" y="227.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">full_name</text>
+  <rect x="255" y="205" width="145" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="327.5" y="227.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">email</text>
+  <rect x="400" y="205" width="80" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="440.0" y="227.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">role</text>
+  <rect x="480" y="205" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="537.5" y="227.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">created_at</text>
+  <text x="50" y="310" font-size="17" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">QUERY_CATALOG</text>
+  <rect x="50" y="320" width="95" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="97.5" y="342.5" font-size="13.5" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">query_id</text>
+  <line x1="67.5" y1="346.0" x2="127.5" y2="346.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="145" y="320" width="125" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="207.5" y="342.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">query_name</text>
+  <rect x="270" y="320" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="327.5" y="342.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">query_sql</text>
+  <rect x="385" y="320" width="125" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="447.5" y="342.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">description</text>
+  <rect x="510" y="320" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="567.5" y="342.5" font-size="13.5" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">created_by</text>
+  <rect x="625" y="320" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="682.5" y="342.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">created_at</text>
+  <text x="50" y="425" font-size="17" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">BENCHMARK_RUNS</text>
+  <rect x="50" y="435" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="92.5" y="457.5" font-size="13.5" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">run_id</text>
+  <line x1="70.0" y1="461.0" x2="115.0" y2="461.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="135" y="435" width="95" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="182.5" y="457.5" font-size="13.5" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">query_id</text>
+  <rect x="230" y="435" width="90" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="275.0" y="457.5" font-size="13.5" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">user_id</text>
+  <rect x="320" y="435" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="377.5" y="457.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">started_at</text>
+  <rect x="435" y="435" width="165" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="517.5" y="457.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">environment_note</text>
+  <rect x="600" y="435" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="642.5" y="457.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">status</text>
+  <text x="50" y="540" font-size="17" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">BENCHMARK_RESULTS</text>
+  <rect x="50" y="550" width="95" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="97.5" y="572.5" font-size="13.5" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">result_id</text>
+  <line x1="63.8" y1="576.0" x2="131.2" y2="576.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="145" y="550" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="187.5" y="572.5" font-size="13.5" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">run_id</text>
+  <rect x="230" y="550" width="110" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="285.0" y="572.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">test_label</text>
+  <rect x="340" y="550" width="110" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="395.0" y="572.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">elapsed_ms</text>
+  <rect x="450" y="550" width="130" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="515.0" y="572.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">rows_returned</text>
+  <rect x="580" y="550" width="130" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="645.0" y="572.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">plan_summary</text>
+  <rect x="710" y="550" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="767.5" y="572.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">recorded_at</text>
+  <text x="50" y="655" font-size="17" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">INDEX_EXPERIMENTS</text>
+  <rect x="50" y="665" width="130" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="115.0" y="687.5" font-size="13.5" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">experiment_id</text>
+  <line x1="66.2" y1="691.0" x2="163.8" y2="691.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="180" y="665" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="222.5" y="687.5" font-size="13.5" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">run_id</text>
+  <rect x="265" y="665" width="125" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="327.5" y="687.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">index_name</text>
+  <rect x="390" y="665" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="432.5" y="687.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">action</text>
+  <rect x="475" y="665" width="100" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="525.0" y="687.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">notes</text>
+  <rect x="575" y="665" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="632.5" y="687.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">created_at</text>
+  <text x="50" y="770" font-size="17" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">OPTIMIZATION_SUGGESTIONS</text>
+  <rect x="50" y="780" width="135" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="117.5" y="802.5" font-size="13.5" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">suggestion_id</text>
+  <line x1="68.8" y1="806.0" x2="166.2" y2="806.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="185" y="780" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="227.5" y="802.5" font-size="13.5" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">run_id</text>
+  <rect x="270" y="780" width="160" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="350.0" y="802.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">suggestion_text</text>
+  <rect x="430" y="780" width="110" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="485.0" y="802.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">rationale</text>
+  <rect x="540" y="780" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="582.5" y="802.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">status</text>
+  <rect x="625" y="780" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="682.5" y="802.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">created_at</text>
+  <text x="50" y="885" font-size="17" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">BENCHMARK_AUDIT</text>
+  <rect x="50" y="895" width="90" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="95.0" y="917.5" font-size="13.5" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">audit_id</text>
+  <line x1="65.0" y1="921.0" x2="125.0" y2="921.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="140" y="895" width="95" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="187.5" y="917.5" font-size="13.5" font-weight="normal" font-style="italic" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">result_id</text>
+  <rect x="235" y="895" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="292.5" y="917.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">event_type</text>
+  <rect x="350" y="895" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="407.5" y="917.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">event_time</text>
+  <rect x="465" y="895" width="140" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="535.0" y="917.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">details</text>
+  <text x="50" y="1000" font-size="17" font-weight="bold" fill="#000000" font-family="Arial, Helvetica, sans-serif">DEMO_RECORDS</text>
+  <rect x="50" y="1010" width="100" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="100.0" y="1032.5" font-size="13.5" font-weight="bold" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">record_id</text>
+  <line x1="66.2" y1="1036.0" x2="133.8" y2="1036.0" stroke="#000000" stroke-width="1.5" />
+  <rect x="150" y="1010" width="110" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="205.0" y="1032.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">category</text>
+  <rect x="260" y="1010" width="85" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="302.5" y="1032.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">status</text>
+  <rect x="345" y="1010" width="90" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="390.0" y="1032.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">amount</text>
+  <rect x="435" y="1010" width="145" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="507.5" y="1032.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">customer_name</text>
+  <rect x="580" y="1010" width="115" height="36" fill="#ffffff" stroke="#000000" stroke-width="1.8" />
+  <text x="637.5" y="1032.5" font-size="13.5" font-weight="normal" font-style="normal" fill="#000000" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">created_at</text>
+  <text x="470" y="1225" font-size="16" font-weight="bold" fill="#000000" text-anchor="middle" font-family="Times New Roman, serif">Mapping of Relational Schema Entities</text>
+</svg>

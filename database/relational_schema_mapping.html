@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>3.2 Relational Schema - Mapping of Regular Entity Types</title>
+<style>
+  @page { size: A4; margin: 15mm; }
+  body { font-family: "Times New Roman", Times, serif; background: #ffffff; color: #000000; margin: 0; padding: 40px 45px; box-sizing: border-box; width: 920px; }
+  h2 { font-size: 22px; font-weight: bold; margin: 0 0 14px 0; letter-spacing: 0.5px; }
+  h3 { font-size: 17px; font-weight: bold; margin: 0 0 12px 0; }
+  p { font-size: 14.5px; line-height: 1.5; margin: 0 0 24px 0; text-align: justify; }
+  .table-block { margin-bottom: 22px; }
+  .table-name { font-size: 17px; font-weight: bold; margin-bottom: 6px; font-family: Arial, Helvetica, sans-serif; letter-spacing: 0.5px; }
+  .schema-table { border-collapse: collapse; border: 2px solid #000000; background: #ffffff; }
+  .schema-table td { border: 1.5px solid #000000; padding: 6px 10px; font-size: 13px; text-align: center; background: #ffffff; white-space: nowrap; font-family: Arial, Helvetica, sans-serif; color: #000000; }
+  .pk { text-decoration: underline; font-weight: bold; }
+  .fk { font-style: italic; }
+  .caption { text-align: center; font-weight: bold; font-size: 15px; margin-top: 32px; font-family: "Times New Roman", Times, serif; }
+</style>
+</head>
+<body>
+  <h2>3.2 RELATIONAL SCHEMA</h2>
+  <h3>3.2.1 Mapping of Regular Entity Types</h3>
+  <p>
+    For every entity in the ER diagram, a separate relation (table) is created in the relational schema.
+    Each relation contains its respective attributes along with a clearly identified primary key.
+    The following figures show the mapping of all regular entities in the system.
+  </p>
+  <div class="table-block">
+    <div class="table-name">USERS</div>
+    <table class="schema-table"><tr>
+      <td class="pk">user_id</td>
+      <td>full_name</td>
+      <td>email</td>
+      <td>role</td>
+      <td>created_at</td>
+    </tr></table>
+  </div>
+  <div class="table-block">
+    <div class="table-name">QUERY_CATALOG</div>
+    <table class="schema-table"><tr>
+      <td class="pk">query_id</td>
+      <td>query_name</td>
+      <td>query_sql</td>
+      <td>description</td>
+      <td class="fk">created_by</td>
+      <td>created_at</td>
+    </tr></table>
+  </div>
+  <div class="table-block">
+    <div class="table-name">BENCHMARK_RUNS</div>
+    <table class="schema-table"><tr>
+      <td class="pk">run_id</td>
+      <td class="fk">query_id</td>
+      <td class="fk">user_id</td>
+      <td>started_at</td>
+      <td>environment_note</td>
+      <td>status</td>
+    </tr></table>
+  </div>
+  <div class="table-block">
+    <div class="table-name">BENCHMARK_RESULTS</div>
+    <table class="schema-table"><tr>
+      <td class="pk">result_id</td>
+      <td class="fk">run_id</td>
+      <td>test_label</td>
+      <td>elapsed_ms</td>
+      <td>rows_returned</td>
+      <td>plan_summary</td>
+      <td>recorded_at</td>
+    </tr></table>
+  </div>
+  <div class="table-block">
+    <div class="table-name">INDEX_EXPERIMENTS</div>
+    <table class="schema-table"><tr>
+      <td class="pk">experiment_id</td>
+      <td class="fk">run_id</td>
+      <td>index_name</td>
+      <td>action</td>
+      <td>notes</td>
+      <td>created_at</td>
+    </tr></table>
+  </div>
+  <div class="table-block">
+    <div class="table-name">OPTIMIZATION_SUGGESTIONS</div>
+    <table class="schema-table"><tr>
+      <td class="pk">suggestion_id</td>
+      <td class="fk">run_id</td>
+      <td>suggestion_text</td>
+      <td>rationale</td>
+      <td>status</td>
+      <td>created_at</td>
+    </tr></table>
+  </div>
+  <div class="table-block">
+    <div class="table-name">BENCHMARK_AUDIT</div>
+    <table class="schema-table"><tr>
+      <td class="pk">audit_id</td>
+      <td class="fk">result_id</td>
+      <td>event_type</td>
+      <td>event_time</td>
+      <td>details</td>
+    </tr></table>
+  </div>
+  <div class="table-block">
+    <div class="table-name">DEMO_RECORDS</div>
+    <table class="schema-table"><tr>
+      <td class="pk">record_id</td>
+      <td>category</td>
+      <td>status</td>
+      <td>amount</td>
+      <td>customer_name</td>
+      <td>created_at</td>
+    </tr></table>
+  </div>
+  <div class="caption">Mapping of Relational Schema Entities</div>
+</body></html>
