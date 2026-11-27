@@ -569,12 +569,16 @@ def execute_benchmark():
     Validates query_id from catalogue (Preventing arbitrary SQL execution as required by FR4 & FR12).
     """
     data = request.get_json() or {}
-    query_id = data.get('query_id')
+    try:
+        query_id = int(data.get('query_id'))
+    except (ValueError, TypeError):
+        return jsonify({"error": "Missing or invalid query_id"}), 400
+        
     test_label = data.get('test_label', 'MANUAL_RUN')
-    repetitions = max(1, min(int(data.get('repetitions', 1)), 5))
-    
-    if not query_id:
-        return jsonify({"error": "Missing required query_id"}), 400
+    try:
+        repetitions = max(1, min(int(data.get('repetitions', 1)), 5))
+    except (ValueError, TypeError):
+        repetitions = 1
         
     # Fetch approved query
     global active_engine
@@ -637,7 +641,10 @@ def run_automated_comparison():
     """
     global active_engine
     data = request.get_json() or {}
-    query_id = int(data.get('query_id', 1))
+    try:
+        query_id = int(data.get('query_id', 1))
+    except (ValueError, TypeError):
+        return jsonify({"error": "Invalid query_id"}), 400
     
     # Map query to optimal target index
     INDEX_MAP = {
@@ -812,7 +819,15 @@ def toggle_index():
             # Record in IndexExperiments table
             cursor.execute("SELECT run_id FROM BenchmarkRuns ORDER BY run_id DESC LIMIT 1")
             last_run = cursor.fetchone()
-            run_id = last_run[0] if last_run else 1
+            if not last_run:
+                cursor.execute(
+                    "INSERT INTO BenchmarkRuns (query_id, user_id, status, environment_note) VALUES (%s, %s, %s, %s)",
+                    (1, 1, 'COMPLETED', 'Initial benchmark run for index experiment')
+                )
+                conn.commit()
+                run_id = cursor.lastrowid
+            else:
+                run_id = last_run[0]
             
             cursor.execute(
                 """INSERT INTO IndexExperiments (run_id, index_name, action, notes)
@@ -841,7 +856,14 @@ def toggle_index():
             # Record in IndexExperiments
             cursor.execute("SELECT run_id FROM BenchmarkRuns ORDER BY run_id DESC LIMIT 1")
             last_run = cursor.fetchone()
-            run_id = last_run[0] if last_run else 1
+            if not last_run:
+                cursor.execute(
+                    "INSERT INTO BenchmarkRuns (query_id, user_id, status, environment_note) VALUES (?, ?, ?, ?)",
+                    (1, 1, 'COMPLETED', 'Initial benchmark run for index experiment')
+                )
+                run_id = cursor.lastrowid
+            else:
+                run_id = last_run[0]
             
             cursor.execute(
                 "INSERT INTO IndexExperiments (run_id, index_name, action, notes) VALUES (?, ?, ?, ?)",
@@ -989,7 +1011,10 @@ def trigger_seed():
     """Seeds additional batches of records into DemoRecords."""
     global active_engine
     data = request.get_json() or {}
-    count = int(data.get('count', 25000))
+    try:
+        count = int(data.get('count', 25000))
+    except (ValueError, TypeError):
+        count = 25000
     count = max(1000, min(count, 100000))
     
     from database.seed_data import generate_batch
@@ -1022,7 +1047,10 @@ def update_db_config():
     data = request.get_json() or {}
     
     new_host = data.get('host', MYSQL_HOST)
-    new_port = int(data.get('port', MYSQL_PORT))
+    try:
+        new_port = int(data.get('port', MYSQL_PORT))
+    except (ValueError, TypeError):
+        new_port = 3306
     new_name = data.get('database', MYSQL_NAME)
     new_user = data.get('user', MYSQL_USER)
     new_pass = data.get('password', MYSQL_PASSWORD)
