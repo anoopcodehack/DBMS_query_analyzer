@@ -278,13 +278,16 @@ async function fetchCatalog() {
             }
         });
 
-        if (catalogData.length > 0) onQuerySelected();
+        if (catalogData.length > 0) {
+            onQuerySelected();
+            runAutomatedComparison();
+        }
     } catch (err) {
         console.error('Failed to load catalog:', err);
     }
 }
 
-function onQuerySelected() {
+function onQuerySelected(autoRun = false) {
     const qid = parseInt(document.getElementById('querySelect').value);
     const item = catalogData.find(q => q.query_id === qid);
     if (item) {
@@ -295,6 +298,10 @@ function onQuerySelected() {
         
         // Gentle pulse on workbench to signal update
         highlightNextSection();
+
+        if (autoRun) {
+            runAutomatedComparison();
+        }
     }
 }
 
@@ -302,6 +309,7 @@ function selectAndBenchmark(queryId) {
     document.getElementById('querySelect').value = queryId;
     onQuerySelected();
     switchTab('lab');
+    runAutomatedComparison();
 }
 
 // -----------------------------------------------------------------------------
