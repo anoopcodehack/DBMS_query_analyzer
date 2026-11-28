@@ -497,7 +497,7 @@
                         <p class="text-xs text-neutral-500 mt-0.5">Encapsulates multi-table relational join across `QueryCatalog`, `BenchmarkRuns`, and `BenchmarkResults` directly on the database engine.</p>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <select id="spQuerySelect" class="px-3 py-1.5 text-xs rounded-full border border-[#dedad0] bg-white text-[#141414] font-medium outline-none focus:border-[#141414]"></select>
+                        <select id="spQuerySelect" onchange="fetchStoredProcedureHistory()" class="px-3 py-1.5 text-xs rounded-full border border-[#dedad0] bg-white text-[#141414] font-medium outline-none focus:border-[#141414]"></select>
                         <button onclick="fetchStoredProcedureHistory()" class="btn-lift px-4 py-1.5 text-xs font-bold rounded-full bg-[#141414] hover:bg-neutral-800 text-white transition shadow-sm">
                             Invoke Procedure
                         </button>

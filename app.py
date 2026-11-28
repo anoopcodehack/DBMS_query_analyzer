@@ -650,9 +650,9 @@ def run_automated_comparison():
     INDEX_MAP = {
         1: ('idx_demo_records_status', '(status)'),
         2: ('idx_demo_status_category', '(status, category)'),
-        3: ('idx_demo_records_status', '(status)'),
-        4: ('idx_demo_status_category', '(status, category)'),
-        5: ('idx_demo_created_at', '(created_at)')
+        3: ('idx_demo_status_amount', '(status, amount)'),
+        4: ('idx_demo_cat_status_amt', '(category, status, amount)'),
+        5: ('idx_demo_status_created_at', '(status, created_at)')
     }
     
     idx_name, idx_cols = INDEX_MAP.get(query_id, ('idx_demo_records_status', '(status)'))
