@@ -755,6 +755,7 @@ def run_automated_comparison():
     })
 
 @app.route('/api/indexes/toggle', methods=['POST'])
+@app.route('/api/index/toggle', methods=['POST'])
 def toggle_index():
     """
     Creates or drops B-Tree indexes on DemoRecords for controlled experiments.
@@ -1036,7 +1037,27 @@ def trigger_seed():
             cursor.executemany(sql, batch)
             conn.commit()
             conn.close()
-        return jsonify({"success": True, "message": f"Successfully seeded {count:,} records into DemoRecords."})
+        # Fetch new total count
+        if active_engine == 'MYSQL':
+            c_conn = get_mysql_connection()
+            c = c_conn.cursor()
+            c.execute("SELECT COUNT(*) FROM DemoRecords")
+            total = c.fetchone()[0]
+            c.close()
+            c_conn.close()
+        else:
+            c_conn = sqlite3.connect(SQLITE_PATH)
+            c = c_conn.cursor()
+            c.execute("SELECT COUNT(*) FROM DemoRecords")
+            total = c.fetchone()[0]
+            c_conn.close()
+
+        return jsonify({
+            "success": True, 
+            "count_added": count,
+            "total_count": total,
+            "message": f"Successfully seeded {count:,} records into DemoRecords."
+        })
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
