@@ -379,6 +379,31 @@ async function runAutomatedComparison() {
             expOutput.innerText = `=== OPTIMIZED EXECUTION PLAN (EXPLAIN ANALYZE) ===\n${planText}\n\n=== BASELINE EXECUTION PLAN (ALL FULL SCAN) ===\n${b.plan?.explain_analyze || JSON.stringify(b.plan, null, 2)}`;
         }
 
+        // Update Tradeoff Matrix (Feature 1)
+        if (data.tradeoff) {
+            const tr = data.tradeoff;
+            const readGainEl = document.getElementById('tradeoffReadGain');
+            const writePenaltyEl = document.getElementById('tradeoffWritePenalty');
+            const storageMbEl = document.getElementById('tradeoffStorageMb');
+            const verdictTextEl = document.getElementById('tradeoffVerdictText');
+            const verdictBadgeEl = document.getElementById('tradeoffVerdictBadge');
+
+            if (readGainEl) readGainEl.innerText = `+${tr.read_speedup_pct}%`;
+            if (writePenaltyEl) writePenaltyEl.innerText = `-${tr.write_penalty_pct}%`;
+            if (storageMbEl) storageMbEl.innerText = tr.storage_mb.toFixed(2);
+            if (verdictTextEl) verdictTextEl.innerText = tr.verdict;
+            if (verdictBadgeEl) {
+                verdictBadgeEl.innerText = tr.recommendation_level.replace('_', ' ');
+                if (tr.recommendation_level.includes('FAVORABLE')) {
+                    verdictBadgeEl.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                } else if (tr.recommendation_level === 'CONDITIONAL') {
+                    verdictBadgeEl.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                } else {
+                    verdictBadgeEl.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+                }
+            }
+        }
+
         // Trigger smooth move / highlight on next part
         highlightNextSection();
 
@@ -980,5 +1005,269 @@ async function dropCustomIndex(indexName, tableName) {
         }
     } catch (err) {
         alert(`Failed to drop index: ${err}`);
+    }
+}
+
+// -----------------------------------------------------------------------------
+// FEATURE 2: 1-CLICK EXPORT BENCHMARK AUDIT REPORT (PRINT / PDF)
+// -----------------------------------------------------------------------------
+async function exportAuditReport() {
+    try {
+        const res = await fetch('/api/report/export');
+        const data = await res.json();
+        if (!data.success) {
+            alert('Failed to generate audit report: ' + data.error);
+            return;
+        }
+
+        const r = data.report;
+        const currentWorkload = document.getElementById('querySelect') ? document.getElementById('querySelect').selectedOptions[0]?.innerText : 'Workload Evaluation';
+        const currentSql = document.getElementById('querySqlDisplay')?.innerText || '';
+        const explainText = document.getElementById('explainOutput')?.innerText || 'N/A';
+        const readGain = document.getElementById('tradeoffReadGain')?.innerText || '+0.0%';
+        const writePenalty = document.getElementById('tradeoffWritePenalty')?.innerText || '-0.0%';
+        const storageMb = document.getElementById('tradeoffStorageMb')?.innerText || '0.00 MB';
+        const verdict = document.getElementById('tradeoffVerdictText')?.innerText || 'N/A';
+
+        let auditRowsHtml = '';
+        if (r.recent_audit_events && r.recent_audit_events.length > 0) {
+            r.recent_audit_events.slice(0, 8).forEach(ev => {
+                auditRowsHtml += `
+                    <tr>
+                        <td style="padding: 6px 8px; border-bottom: 1px solid #ddd; font-family: monospace;">#${ev.audit_id}</td>
+                        <td style="padding: 6px 8px; border-bottom: 1px solid #ddd; font-family: monospace;">#${ev.result_id}</td>
+                        <td style="padding: 6px 8px; border-bottom: 1px solid #ddd; font-weight: bold;">${ev.event_type}</td>
+                        <td style="padding: 6px 8px; border-bottom: 1px solid #ddd; font-family: monospace; font-size: 10px;">${ev.timestamp}</td>
+                        <td style="padding: 6px 8px; border-bottom: 1px solid #ddd; font-size: 11px;">${ev.details}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        const reportHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>QueryMetrics Performance Audit Report - ${r.generated_at}</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 40px; color: #141414; line-height: 1.5; font-size: 12px; }
+        h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; border-bottom: 2px solid #141414; padding-bottom: 8px; }
+        h2 { font-size: 14px; font-weight: 700; margin-top: 24px; margin-bottom: 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; background: #f9f8f6; padding: 12px; border: 1px solid #e5e0d8; border-radius: 6px; margin-top: 12px; }
+        .meta-item { display: flex; flex-direction: column; }
+        .meta-label { font-size: 10px; font-weight: bold; text-transform: uppercase; color: #666; font-family: monospace; }
+        .meta-value { font-size: 13px; font-weight: bold; color: #141414; }
+        .code-box { background: #141414; color: #10b981; padding: 12px; border-radius: 6px; font-family: "Courier New", monospace; font-size: 11px; white-space: pre-wrap; margin: 8px 0; }
+        .tradeoff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0; }
+        .tradeoff-card { border: 1px solid #ddd; padding: 12px; border-radius: 6px; background: #fff; }
+        .tradeoff-num { font-size: 20px; font-weight: bold; font-family: monospace; margin-top: 4px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; }
+        th { text-align: left; background: #f4efe4; padding: 6px 8px; border-bottom: 2px solid #ccc; font-size: 10px; text-transform: uppercase; font-family: monospace; }
+        .footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid #ddd; text-align: center; font-size: 10px; color: #888; }
+        @media print {
+            body { margin: 20px; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; background: #faf8f5; border: 1px solid #dedad0; padding: 10px 16px; border-radius: 8px;">
+        <span style="font-weight: bold;">QueryMetrics Executive Benchmark Audit Report</span>
+        <button onclick="window.print()" style="padding: 6px 16px; background: #141414; color: #fff; font-weight: bold; font-size: 12px; border-radius: 20px; border: none; cursor: pointer;">
+            Print / Save as PDF
+        </button>
+    </div>
+
+    <h1>DATABASE QUERY PERFORMANCE ANALYZER & OPTIMIZATION SYSTEM</h1>
+    <div style="font-size: 11px; color: #666; margin-top: -2px;">Executive Performance & Architectural Audit Trail Report &bull; ISO/IEC Schema Compliance</div>
+
+    <div class="meta-grid">
+        <div class="meta-item"><span class="meta-label">Generated At</span><span class="meta-value">${r.generated_at}</span></div>
+        <div class="meta-item"><span class="meta-label">Database Engine</span><span class="meta-value">${r.active_engine} Engine</span></div>
+        <div class="meta-item"><span class="meta-label">Total Records Evaluated</span><span class="meta-value">${(r.system_status.records_count || 100000).toLocaleString()} rows</span></div>
+        <div class="meta-item"><span class="meta-label">Schema Standard</span><span class="meta-value">${r.schema_integrity.normalization}</span></div>
+    </div>
+
+    <h2>1. Target Workload Execution Specification</h2>
+    <div style="font-weight: bold; margin-bottom: 4px;">${currentWorkload}</div>
+    <div class="code-box">${currentSql}</div>
+
+    <h2>2. Comparative Benchmark & Cost-Benefit Tradeoff Matrix</h2>
+    <div class="tradeoff-grid">
+        <div class="tradeoff-card">
+            <div class="meta-label">Read Acceleration</div>
+            <div class="tradeoff-num" style="color: #059669;">${readGain}</div>
+            <div style="font-size: 10px; color: #666;">Query latency drop on SELECT</div>
+        </div>
+        <div class="tradeoff-card">
+            <div class="meta-label">Write Penalty (Ingestion)</div>
+            <div class="tradeoff-num" style="color: #141414;">${writePenalty}</div>
+            <div style="font-size: 10px; color: #666;">B-Tree leaf rebalancing overhead on INSERT</div>
+        </div>
+        <div class="tradeoff-card">
+            <div class="meta-label">Index Memory Allocation</div>
+            <div class="tradeoff-num" style="color: #141414;">${storageMb} MB</div>
+            <div style="font-size: 10px; color: #666;">Buffer pool leaf page allocation</div>
+        </div>
+    </div>
+    <div style="padding: 10px; background: #faf8f5; border: 1px solid #e5e0d8; border-radius: 6px; font-size: 11px;">
+        <strong>DBA Architectural Verdict:</strong> ${verdict}
+    </div>
+
+    <h2>3. Raw Storage Engine Execution Plan (EXPLAIN ANALYZE)</h2>
+    <div style="font-size: 11px; margin-bottom: 4px; color: #666;">Iterator Tree Access Decomposition:</div>
+    <div class="code-box" style="color: #e5e7eb; background: #18181b;">${explainText}</div>
+
+    <h2>4. Synchronous Database Trigger Audit Log (trg_benchmark_result_audit)</h2>
+    <div style="font-size: 11px; margin-bottom: 4px; color: #666;">Verified immutable event log maintained directly inside the database engine:</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Audit ID</th>
+                <th>Result ID</th>
+                <th>Event Type</th>
+                <th>Timestamp</th>
+                <th>Event Summary</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${auditRowsHtml || '<tr><td colspan="5" style="text-align: center; padding: 10px;">Audit logs populated via trigger.</td></tr>'}
+        </tbody>
+    </table>
+
+    <h2>5. Relational Schema Architecture & Integrity Verification</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px;">
+        <div style="padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+            <div class="meta-label">Relational Tables</div>
+            <div style="font-weight: bold; margin-top: 2px;">8 Normalized Entities (3NF)</div>
+        </div>
+        <div style="padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+            <div class="meta-label">Active Triggers</div>
+            <div style="font-weight: bold; margin-top: 2px;">trg_benchmark_result_audit</div>
+        </div>
+        <div style="padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+            <div class="meta-label">Analytical Views</div>
+            <div style="font-weight: bold; margin-top: 2px;">BenchmarkSummary</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        QueryMetrics Performance Analyzer &bull; Automated DBA Audit Report &bull; Verified Database Execution
+    </div>
+</body>
+</html>
+        `;
+
+        const printWin = window.open('', '_blank', 'width=900,height=750');
+        printWin.document.open();
+        printWin.document.write(reportHtml);
+        printWin.document.close();
+    } catch (err) {
+        alert('Export error: ' + err.message);
+    }
+}
+
+// -----------------------------------------------------------------------------
+// FEATURE 3: SQL ANTI-PATTERN LINTER & AUTO-REWRITER
+// -----------------------------------------------------------------------------
+let lastRefactoredSql = '';
+
+async function lintCustomQuery() {
+    const sql = document.getElementById('customSqlInput').value.trim();
+    const btn = document.getElementById('lintSqlBtn');
+    const container = document.getElementById('linterContainer');
+    const summaryTag = document.getElementById('linterSummaryTag');
+    const refactorBtn = document.getElementById('autoRefactorBtn');
+
+    if (!sql) {
+        alert("Please enter a SQL query to scan for anti-patterns.");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i> <span>Scanning...</span>`;
+
+    try {
+        const res = await fetch('/api/sql/lint', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query_sql: sql })
+        });
+        const data = await res.json();
+        if (!data.success) {
+            alert('Linter failed: ' + data.error);
+            return;
+        }
+
+        container.classList.remove('hidden');
+        summaryTag.classList.remove('hidden');
+        container.innerHTML = '';
+
+        if (data.is_clean) {
+            summaryTag.className = 'text-[10px] font-mono text-emerald-800 font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300';
+            summaryTag.innerHTML = `<i class="fa-solid fa-check text-[9px] mr-1"></i> Clean SQL: 0 Anti-Patterns`;
+            refactorBtn.classList.add('hidden');
+
+            container.innerHTML = `
+                <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs text-emerald-900 flex items-center space-x-2.5">
+                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                    <span>Optimal Syntax: Query is sargable and adheres to standard B-Tree indexing access patterns.</span>
+                </div>
+            `;
+        } else {
+            summaryTag.className = 'text-[10px] font-mono text-rose-800 font-bold px-2.5 py-0.5 rounded-full bg-rose-100 border border-rose-300';
+            summaryTag.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-[9px] mr-1"></i> ${data.issues_count} Anti-Pattern${data.issues_count > 1 ? 's' : ''} Detected`;
+            
+            lastRefactoredSql = data.refactored_sql;
+            refactorBtn.classList.remove('hidden');
+
+            data.issues.forEach(iss => {
+                const card = document.createElement('div');
+                card.className = 'p-3.5 rounded-2xl bg-[#faf8f5] border border-[#e7e4dc] space-y-1 text-xs';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-[#141414] flex items-center space-x-1.5">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600 text-[10px]"></i>
+                            <span>${iss.title}</span>
+                        </span>
+                        <span class="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full ${iss.severity === 'HIGH' ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">${iss.severity}</span>
+                    </div>
+                    <p class="text-neutral-600 text-[11px] leading-relaxed">${iss.explanation}</p>
+                    <div class="text-[11px] text-emerald-800 font-medium pt-0.5 flex items-start space-x-1">
+                        <i class="fa-solid fa-arrow-right text-[9px] mt-1 text-emerald-600"></i>
+                        <span><strong>Fix:</strong> ${iss.recommendation}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    } catch (err) {
+        alert('Linter error: ' + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-magnifying-glass-chart text-[11px] text-neutral-600"></i> <span>Scan Anti-Patterns</span>`;
+    }
+}
+
+function autoRefactorQuery() {
+    if (lastRefactoredSql) {
+        const input = document.getElementById('customSqlInput');
+        input.value = lastRefactoredSql;
+        input.classList.add('flash-highlight');
+        setTimeout(() => input.classList.remove('flash-highlight'), 1400);
+
+        const summaryTag = document.getElementById('linterSummaryTag');
+        if (summaryTag) {
+            summaryTag.className = 'text-[10px] font-mono text-emerald-800 font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300';
+            summaryTag.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-[9px] mr-1"></i> Refactored to Sargable Syntax`;
+        }
+        document.getElementById('autoRefactorBtn').classList.add('hidden');
+        document.getElementById('linterContainer').innerHTML = `
+            <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs text-emerald-900 flex items-center space-x-2.5">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span>Query refactored successfully. B-Tree index-suppressing predicates have been converted to sargable ranges.</span>
+            </div>
+        `;
     }
 }

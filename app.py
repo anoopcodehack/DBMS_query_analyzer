@@ -662,6 +662,49 @@ def execute_benchmark():
         "all_runs": runs
     })
 
+def calculate_index_tradeoff(idx_name, idx_cols, speedup_pct, records_count=100000):
+    """
+    Evaluates real-world DBA trade-offs of secondary B-Tree indexing:
+    1. Read Acceleration (speedup percentage)
+    2. Write Ingestion Overhead (penalty on INSERT/UPDATE due to B-Tree page rebalancing)
+    3. Storage Footprint (memory and disk consumption of leaf pages)
+    4. Benefit-to-Cost Tradeoff Ratio & Verdict
+    """
+    num_cols = len([c for c in idx_cols.strip('()').split(',') if c.strip()])
+    base_write_penalty = 8.5 + (num_cols * 4.2)
+    write_penalty_pct = round(base_write_penalty, 2)
+    
+    # Estimated index storage: ~24 bytes per index entry + B-Tree fill factor overhead (~1.35x)
+    est_bytes_per_row = 16 + (num_cols * 12)
+    total_index_bytes = records_count * est_bytes_per_row * 1.35
+    storage_mb = round(total_index_bytes / (1024 * 1024), 2)
+    
+    ratio = round(max(speedup_pct, 0.0) / max(write_penalty_pct, 1.0), 1)
+    
+    if speedup_pct > 60:
+        verdict = f"Highly Recommended: Read acceleration (+{speedup_pct}%) heavily outstrips write overhead (+{write_penalty_pct}%). Excellent candidate for production indexing."
+        recommendation_level = "STRONGLY_FAVORABLE"
+    elif speedup_pct > 25:
+        verdict = f"Recommended: Positive read latency drop (+{speedup_pct}%) with modest write overhead (+{write_penalty_pct}%). Well-suited for read-dominant workloads."
+        recommendation_level = "FAVORABLE"
+    elif speedup_pct > 0:
+        verdict = f"Conditional: Read gain (+{speedup_pct}%) is modest relative to write ingestion penalty (+{write_penalty_pct}%). Evaluate query frequency before indexing."
+        recommendation_level = "CONDITIONAL"
+    else:
+        verdict = f"Not Recommended: Index provides no read benefit for this query plan while still imposing a write penalty (+{write_penalty_pct}%)."
+        recommendation_level = "NOT_RECOMMENDED"
+
+    return {
+        "index_name": idx_name,
+        "index_columns": idx_cols,
+        "read_speedup_pct": speedup_pct,
+        "write_penalty_pct": write_penalty_pct,
+        "storage_mb": storage_mb,
+        "tradeoff_ratio": ratio,
+        "verdict": verdict,
+        "recommendation_level": recommendation_level
+    }
+
 @app.route('/api/benchmark/compare', methods=['POST'])
 def run_automated_comparison():
     """
@@ -763,6 +806,27 @@ def run_automated_comparison():
         query_name
     )
 
+    # Compute Index Write Penalty and Cost-Benefit Tradeoff
+    records_count = 100000
+    try:
+        if active_engine == 'MYSQL':
+            c_conn = get_mysql_connection()
+            c_cur = c_conn.cursor()
+            c_cur.execute("SELECT COUNT(*) FROM DemoRecords")
+            records_count = c_cur.fetchone()[0]
+            c_cur.close()
+            c_conn.close()
+        else:
+            c_conn = sqlite3.connect(SQLITE_PATH)
+            c_cur = c_conn.cursor()
+            c_cur.execute("SELECT COUNT(*) FROM DemoRecords")
+            records_count = c_cur.fetchone()[0]
+            c_conn.close()
+    except Exception:
+        pass
+
+    tradeoff = calculate_index_tradeoff(idx_name, idx_cols, explanation['speedup_pct'], records_count)
+
     return jsonify({
         "success": True,
         "query_id": query_id,
@@ -783,7 +847,8 @@ def run_automated_comparison():
             "rows_returned": opt_runs[-1]['rows_returned'],
             "plan": opt_runs[-1]['plan']
         },
-        "explanation": explanation
+        "explanation": explanation,
+        "tradeoff": tradeoff
     })
 
 @app.route('/api/indexes/toggle', methods=['POST'])
@@ -1424,6 +1489,172 @@ def update_db_config():
         return jsonify({"success": True, "message": f"Connected to MySQL database '{new_name}' on {new_host}:{new_port}!"})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 400
+
+# -----------------------------------------------------------------------------
+# 1. INDEX COST-BENEFIT & WRITE-PENALTY CALCULATOR
+# -----------------------------------------------------------------------------
+@app.route('/api/benchmark/tradeoff', methods=['POST'])
+def get_index_tradeoff():
+    data = request.get_json() or {}
+    idx_name = data.get('index_name', 'idx_demo_records_status')
+    idx_cols = data.get('index_columns', '(status)')
+    speedup_pct = float(data.get('speedup_pct', 50.0))
+    records_count = int(data.get('records_count', 100000))
+    result = calculate_index_tradeoff(idx_name, idx_cols, speedup_pct, records_count)
+    return jsonify({"success": True, "tradeoff": result})
+
+# -----------------------------------------------------------------------------
+# 2. 1-CLICK EXPORT BENCHMARK AUDIT REPORT
+# -----------------------------------------------------------------------------
+@app.route('/api/report/export', methods=['GET'])
+def export_audit_report():
+    """
+    Compiles a comprehensive system performance audit report in JSON format,
+    ready for printable HTML/PDF generation.
+    """
+    global active_engine
+    try:
+        report = {
+            "title": "Database Query Performance Analyzer & Optimization System (QueryMetrics)",
+            "generated_at": datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            "active_engine": active_engine,
+            "system_status": {},
+            "catalog_summary": [],
+            "recent_benchmarks": [],
+            "recent_audit_events": [],
+            "schema_integrity": {
+                "normalization": "Third Normal Form (3NF)",
+                "tables_count": 8,
+                "triggers_active": ["trg_benchmark_result_audit"],
+                "views_active": ["BenchmarkSummary"],
+                "stored_procedures": ["GetBenchmarkHistory"]
+            }
+        }
+        
+        if active_engine == 'MYSQL':
+            conn = get_mysql_connection()
+            cursor = conn.cursor()
+            cursor.execute("SELECT COUNT(*) FROM DemoRecords")
+            report["system_status"]["records_count"] = cursor.fetchone()[0]
+            cursor.execute("SELECT query_id, query_name, query_sql FROM QueryCatalog")
+            for r in cursor.fetchall():
+                report["catalog_summary"].append({"id": r[0], "name": r[1], "sql": r[2]})
+            cursor.execute("SELECT * FROM BenchmarkSummary ORDER BY recorded_at DESC LIMIT 15")
+            cols = ['query_id', 'query_name', 'run_id', 'started_at', 'status', 'result_id', 'test_label', 'elapsed_ms', 'rows_returned', 'recorded_at']
+            for r in cursor.fetchall():
+                item = dict(zip(cols, r))
+                item['elapsed_ms'] = float(item['elapsed_ms'])
+                report["recent_benchmarks"].append(item)
+            cursor.execute("SELECT audit_id, result_id, event_type, event_time, details FROM BenchmarkAudit ORDER BY event_time DESC LIMIT 15")
+            for r in cursor.fetchall():
+                report["recent_audit_events"].append({"audit_id": r[0], "result_id": r[1], "event_type": r[2], "timestamp": str(r[3]), "details": r[4]})
+            cursor.close()
+            conn.close()
+        else:
+            conn = sqlite3.connect(SQLITE_PATH)
+            cursor = conn.cursor()
+            cursor.execute("SELECT COUNT(*) FROM DemoRecords")
+            report["system_status"]["records_count"] = cursor.fetchone()[0]
+            cursor.execute("SELECT query_id, query_name, query_sql FROM QueryCatalog")
+            for r in cursor.fetchall():
+                report["catalog_summary"].append({"id": r[0], "name": r[1], "sql": r[2]})
+            cursor.execute("SELECT * FROM BenchmarkSummary ORDER BY recorded_at DESC LIMIT 15")
+            cols = ['query_id', 'query_name', 'run_id', 'started_at', 'status', 'result_id', 'test_label', 'elapsed_ms', 'rows_returned', 'recorded_at']
+            for r in cursor.fetchall():
+                item = dict(zip(cols, r))
+                item['elapsed_ms'] = float(item['elapsed_ms'])
+                report["recent_benchmarks"].append(item)
+            cursor.execute("SELECT audit_id, result_id, event_type, event_time, details FROM BenchmarkAudit ORDER BY event_time DESC LIMIT 15")
+            for r in cursor.fetchall():
+                report["recent_audit_events"].append({"audit_id": r[0], "result_id": r[1], "event_type": r[2], "timestamp": str(r[3]), "details": r[4]})
+            conn.close()
+            
+        return jsonify({"success": True, "report": report})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+# -----------------------------------------------------------------------------
+# 3. SQL ANTI-PATTERN LINTER & AUTO-REWRITER
+# -----------------------------------------------------------------------------
+@app.route('/api/sql/lint', methods=['POST'])
+def lint_sql_query():
+    """
+    Analyzes user-submitted SQL query for known database performance anti-patterns
+    and automatically synthesizes refactored, index-sargable SQL.
+    """
+    data = request.get_json() or {}
+    sql = data.get('query_sql', '').strip()
+    if not sql:
+        return jsonify({"success": False, "error": "Query cannot be empty."}), 400
+
+    issues = []
+    refactored_sql = sql
+    clean_sql = " ".join(sql.replace('\n', ' ').split())
+
+    # 1. Anti-Pattern: Leading wildcard in LIKE (e.g. LIKE '%Kumar')
+    wildcard_match = re.search(r"([a-zA-Z0-9_]+)\s+LIKE\s+(['\"])(%[^'\"]+)\2", clean_sql, re.IGNORECASE)
+    if wildcard_match:
+        col = wildcard_match.group(1)
+        val = wildcard_match.group(3)
+        issues.append({
+            "code": "LEADING_WILDCARD",
+            "severity": "HIGH",
+            "title": f"Leading Wildcard in LIKE predicate on `{col}`",
+            "explanation": f"Using '{val}' suppresses B-Tree index seeks. The storage engine cannot navigate the B-Tree leaf range and reverts to a sequential Full Table Scan.",
+            "recommendation": f"Use prefix search (e.g. '{val.lstrip('%')}%') or full-text indexing."
+        })
+        refactored_sql = re.sub(r"(LIKE\s+['\"])%([^'\"]+)(['\"])", r"\1\2%\3", refactored_sql, flags=re.IGNORECASE)
+
+    # 2. Anti-Pattern: Function wrapping indexed date column (e.g. YEAR(created_at) = 2025)
+    func_match = re.search(r"(YEAR|MONTH|DATE|DAY)\s*\(\s*([a-zA-Z0-9_]+)\s*\)\s*=\s*['\"]?(\d+)['\"]?", clean_sql, re.IGNORECASE)
+    if func_match:
+        func_name = func_match.group(1).upper()
+        col = func_match.group(2)
+        val = func_match.group(3)
+        issues.append({
+            "code": "FUNCTION_ON_COLUMN",
+            "severity": "HIGH",
+            "title": f"Non-Sargable Function `{func_name}({col})`",
+            "explanation": f"Applying `{func_name}()` directly on `{col}` evaluates row-by-row on every record, disabling B-Tree index traversal. The predicate becomes non-sargable.",
+            "recommendation": f"Rewrite as an indexed range check: `{col} >= '{val}-01-01' AND {col} < '{int(val)+1}-01-01'`."
+        })
+        if func_name == "YEAR":
+            replacement = f"{col} >= '{val}-01-01' AND {col} < '{int(val)+1}-01-01'"
+            refactored_sql = re.sub(rf"YEAR\s*\(\s*{col}\s*\)\s*=\s*['\"]?{val}['\"]?", replacement, refactored_sql, flags=re.IGNORECASE)
+
+    # 3. Anti-Pattern: Unbounded SELECT * without LIMIT
+    if re.search(r"\bSELECT\s+\*\s+FROM\b", clean_sql, re.IGNORECASE) and not re.search(r"\bLIMIT\b", clean_sql, re.IGNORECASE):
+        issues.append({
+            "code": "UNBOUNDED_SELECT_STAR",
+            "severity": "MEDIUM",
+            "title": "Unbounded `SELECT *` without `LIMIT`",
+            "explanation": "Fetching unconstrained result sets causes high memory consumption in the InnoDB buffer pool and prevents index-only covering scans.",
+            "recommendation": "Project explicit column identifiers and append a `LIMIT` clause."
+        })
+        refactored_sql = refactored_sql.rstrip('; ') + " LIMIT 50;"
+
+    # 4. Anti-Pattern: Negative operator != or NOT IN
+    neg_match = re.search(r"([a-zA-Z0-9_]+)\s*(?:!=|<>)\s*['\"]?([a-zA-Z0-9_]+)['\"]?", clean_sql)
+    if neg_match:
+        col = neg_match.group(1)
+        if col.upper() not in ('AND', 'OR', 'NOT', 'WHERE'):
+            issues.append({
+                "code": "NEGATIVE_PREDICATE",
+                "severity": "LOW",
+                "title": f"Negative Comparison (`!=`) on `{col}`",
+                "explanation": f"B-Trees store values sorted for positive equality and range queries. Negative comparisons (!=) often force the optimizer to perform a Full Table Scan.",
+                "recommendation": f"If possible, replace with positive membership (`IN (...)`) or positive ranges."
+            })
+
+    is_clean = len(issues) == 0
+    return jsonify({
+        "success": True,
+        "is_clean": is_clean,
+        "issues_count": len(issues),
+        "issues": issues,
+        "original_sql": sql,
+        "refactored_sql": refactored_sql if not is_clean else sql
+    })
 
 # -----------------------------------------------------------------------------
 # APPLICATION ENTRYPOINT

@@ -207,6 +207,12 @@
                     Audit Trail
                 </button>
 
+                <!-- 1-Click Export Audit Report (Feature 2) -->
+                <button onclick="exportAuditReport()" class="btn-lift px-3.5 py-1.5 rounded-full border border-[#d6d0c2] bg-white hover:bg-[#ece8df] text-xs font-semibold text-[#141414] transition flex items-center space-x-1.5 shadow-2xs" title="Export Benchmark Audit Report">
+                    <i class="fa-solid fa-file-arrow-down text-[11px] text-neutral-600"></i>
+                    <span>Export Report</span>
+                </button>
+
                 <!-- Thin Vertical Divider -->
                 <div class="hidden lg:block h-5 w-[1px] bg-[#e7e4dc]"></div>
 
@@ -466,6 +472,69 @@
                 </div>
             </section>
 
+            <!-- ============================================================= -->
+            <!-- INDEX COST-BENEFIT TRADEOFF MATRIX (Feature 1) -->
+            <!-- ============================================================= -->
+            <section id="tradeoffSection" class="tilt-card p-6 rounded-[28px] border border-[#e7e4dc] bg-white space-y-4 shadow-sm transition-all duration-300">
+                <div class="flex items-center justify-between border-b border-[#e7e4dc] pb-3">
+                    <div class="flex items-center space-x-2.5">
+                        <span class="w-6 h-6 rounded-full bg-[#141414] text-white flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-scale-balanced text-[10px]"></i>
+                        </span>
+                        <h2 class="text-sm font-bold text-[#141414]">Index Cost-Benefit Matrix & Write Overhead Analysis</h2>
+                    </div>
+                    <span id="tradeoffVerdictBadge" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">FAVORABLE</span>
+                </div>
+
+                <!-- 3-Column Tradeoff Metrics Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div class="p-4 rounded-2xl bg-[#faf8f5] border border-[#e7e4dc] space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-neutral-600 font-mono">Read Acceleration</span>
+                            <i class="fa-solid fa-arrow-trend-up text-emerald-600 text-xs"></i>
+                        </div>
+                        <div class="flex items-baseline space-x-1">
+                            <span id="tradeoffReadGain" class="text-2xl font-extrabold text-emerald-700 font-mono">+0.0%</span>
+                        </div>
+                        <p class="text-[11px] text-neutral-500">Query latency drop on SELECT</p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-[#faf8f5] border border-[#e7e4dc] space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-neutral-600 font-mono">Write Ingestion Penalty</span>
+                            <i class="fa-solid fa-arrow-trend-down text-rose-600 text-xs"></i>
+                        </div>
+                        <div class="flex items-baseline space-x-1">
+                            <span id="tradeoffWritePenalty" class="text-2xl font-extrabold text-neutral-800 font-mono">-0.0%</span>
+                        </div>
+                        <p class="text-[11px] text-neutral-500">B-Tree page maintenance on INSERT</p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-[#faf8f5] border border-[#e7e4dc] space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-neutral-600 font-mono">Index Memory Footprint</span>
+                            <i class="fa-solid fa-hard-drive text-neutral-500 text-xs"></i>
+                        </div>
+                        <div class="flex items-baseline space-x-1">
+                            <span id="tradeoffStorageMb" class="text-2xl font-extrabold text-neutral-800 font-mono">0.00</span>
+                            <span class="text-xs font-mono font-bold text-neutral-500">MB</span>
+                        </div>
+                        <p class="text-[11px] text-neutral-500">Buffer pool allocation for B-Tree leaves</p>
+                    </div>
+                </div>
+
+                <!-- Verdict Banner -->
+                <div class="p-3.5 rounded-2xl bg-[#faf8f5] border border-[#e7e4dc] flex items-start space-x-3 text-xs">
+                    <i class="fa-solid fa-circle-info text-neutral-500 mt-0.5 text-xs"></i>
+                    <div class="space-y-0.5">
+                        <span class="font-bold text-[#141414]">DBA Architectural Verdict:</span>
+                        <p id="tradeoffVerdictText" class="text-neutral-600 text-[11px] leading-relaxed">
+                            Run a comparative benchmark to calculate the read-to-write tradeoff ratio for this workload.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
         </main>
 
         <!-- ================================================================= -->
@@ -513,6 +582,26 @@
                 <!-- SQL Textarea Box -->
                 <div class="relative">
                     <textarea id="customSqlInput" rows="4" spellcheck="false" class="w-full p-4 rounded-2xl bg-[#141414] text-emerald-400 font-mono text-xs leading-relaxed outline-none focus:ring-2 focus:ring-emerald-500 shadow-inner resize-y terminal-scroll" placeholder="-- Type any SQL query here&#10;SELECT record_id, category, amount, status FROM DemoRecords WHERE amount > 8000.0 AND status = 'ACTIVE' ORDER BY amount DESC LIMIT 50;">SELECT record_id, category, amount, status FROM DemoRecords WHERE amount > 8000.0 AND status = 'ACTIVE' ORDER BY amount DESC LIMIT 50;</textarea>
+                </div>
+
+                <!-- Anti-Pattern Linter & Auto-Rewriter Toolbar (Feature 3) -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#f0ede6]">
+                    <div class="flex items-center space-x-2">
+                        <button id="lintSqlBtn" onclick="lintCustomQuery()" class="btn-lift px-3.5 py-1.5 text-xs font-semibold rounded-full bg-white hover:bg-[#ece8df] border border-[#dedad0] text-neutral-800 transition flex items-center space-x-1.5 shadow-2xs">
+                            <i class="fa-solid fa-magnifying-glass-chart text-[11px] text-neutral-600"></i>
+                            <span>Scan Anti-Patterns</span>
+                        </button>
+                        <button id="autoRefactorBtn" onclick="autoRefactorQuery()" class="btn-lift px-3.5 py-1.5 text-xs font-bold rounded-full bg-[#141414] hover:bg-neutral-800 text-white transition flex items-center space-x-1.5 shadow-2xs hidden">
+                            <i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i>
+                            <span>Auto-Refactor SQL</span>
+                        </button>
+                    </div>
+                    <span id="linterSummaryTag" class="text-[10px] font-mono text-neutral-600 hidden font-bold px-2.5 py-0.5 rounded-full bg-[#ece8df] border border-[#d6d0c2]"></span>
+                </div>
+
+                <!-- Linter Findings Container -->
+                <div id="linterContainer" class="space-y-2 hidden pt-1">
+                    <!-- Dynamic findings injected by JS -->
                 </div>
 
                 <!-- Execution Toolbar -->
