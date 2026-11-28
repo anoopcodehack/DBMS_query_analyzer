@@ -138,7 +138,7 @@ function highlightNextSection() {
 // TAB SWITCHBOARD WITH ENTRANCE ANIMATION
 // -----------------------------------------------------------------------------
 function switchTab(tabId) {
-    const tabs = ['lab', 'catalog', 'procedure', 'view', 'audit'];
+    const tabs = ['lab', 'custom', 'catalog', 'procedure', 'view', 'audit'];
     tabs.forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`tabBtn-${t}`);
@@ -768,5 +768,217 @@ async function testAndSaveMysqlConfig() {
     } catch (err) {
         feedback.className = 'text-xs text-center text-rose-600 font-semibold';
         feedback.innerText = `Error: ${err}`;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// CUSTOM SQL WORKBENCH HANDLERS
+// -----------------------------------------------------------------------------
+const CUSTOM_SAMPLES = {
+    'filter_sort': "SELECT record_id, customer_name, category, amount, status FROM DemoRecords WHERE status = 'PENDING' AND amount > 8000.0 ORDER BY amount DESC LIMIT 50;",
+    'group_agg': "SELECT category, status, COUNT(*) AS total_orders, AVG(amount) AS avg_amount, SUM(amount) AS gross_revenue FROM DemoRecords GROUP BY category, status ORDER BY gross_revenue DESC;",
+    'range_date': "SELECT record_id, customer_name, status, created_at, amount FROM DemoRecords WHERE created_at >= '2025-06-01' AND status = 'ACTIVE' LIMIT 100;",
+    'join_relational': "SELECT q.query_id, q.query_name, br.run_id, br.started_at, br.status FROM QueryCatalog q INNER JOIN BenchmarkRuns br ON q.query_id = br.query_id ORDER BY br.run_id DESC LIMIT 25;"
+};
+
+function loadCustomSample(type) {
+    const sql = CUSTOM_SAMPLES[type];
+    if (sql) {
+        document.getElementById('customSqlInput').value = sql;
+        highlightNextSection();
+    }
+}
+
+function clearCustomEditor() {
+    document.getElementById('customSqlInput').value = '';
+    document.getElementById('customResultsSection').classList.add('hidden');
+}
+
+async function runCustomBenchmark() {
+    const sql = document.getElementById('customSqlInput').value.trim();
+    const btn = document.getElementById('customRunBtn');
+    const iterations = parseInt(document.getElementById('customIterationsSelect').value) || 1;
+
+    if (!sql) {
+        alert("Please enter a SQL query to benchmark.");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Profiling Execution...</span>`;
+
+    try {
+        const res = await fetch('/api/benchmark/custom', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query_sql: sql, iterations: iterations })
+        });
+
+        const data = await res.json();
+        if (!data.success) {
+            alert(`Execution Rejected: ${data.error}`);
+            return;
+        }
+
+        // Reveal results panel
+        const resPanel = document.getElementById('customResultsSection');
+        resPanel.classList.remove('hidden');
+        resPanel.classList.remove('tab-enter');
+        void resPanel.offsetWidth;
+        resPanel.classList.add('tab-enter');
+
+        // 1. Latency metric
+        document.getElementById('customLatencyMs').innerText = data.avg_elapsed_ms.toFixed(3);
+        const speedBadge = document.getElementById('customSpeedBadge');
+        if (data.avg_elapsed_ms < 15) {
+            speedBadge.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+            speedBadge.innerText = 'FAST (< 15ms)';
+        } else if (data.avg_elapsed_ms < 60) {
+            speedBadge.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+            speedBadge.innerText = 'MODERATE (15-60ms)';
+        } else {
+            speedBadge.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+            speedBadge.innerText = 'HIGH LATENCY (> 60ms)';
+        }
+
+        // 2. Rows returned
+        document.getElementById('customRowsCount').innerText = data.rows_returned.toLocaleString();
+
+        // 3. Complexity
+        const planStr = JSON.stringify(data.plan || {});
+        const isScan = planStr.includes('SCAN') || planStr.includes('ALL');
+        const tag = document.getElementById('customComplexityTag');
+        const desc = document.getElementById('customComplexityDesc');
+        if (isScan) {
+            tag.innerText = 'Full Table Scan O(N)';
+            tag.className = 'text-lg font-extrabold text-rose-700 font-mono';
+            desc.innerText = 'Storage engine is reading blocks sequentially from buffer pool / disk.';
+        } else {
+            tag.innerText = 'Index Seek O(log N)';
+            tag.className = 'text-lg font-extrabold text-emerald-700 font-mono';
+            desc.innerText = 'Optimized B-Tree traversal via index leaf pages.';
+        }
+
+        // 4. Optimization Recommendations
+        const suggBox = document.getElementById('customSuggestionsContainer');
+        suggBox.innerHTML = '';
+        if (data.suggestions && data.suggestions.length > 0) {
+            data.suggestions.forEach(s => {
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-2xl bg-[#faf8f5] border border-[#e7e4dc] space-y-2';
+                
+                let actionBtn = '';
+                if (s.index_name && s.table && s.columns) {
+                    actionBtn = `
+                        <div class="pt-1 flex items-center space-x-2">
+                            <button onclick="applyCustomIndex('${s.index_name}', '${s.table}', '${s.columns}')" class="btn-lift px-3.5 py-1.5 text-xs font-bold rounded-full bg-[#141414] hover:bg-neutral-800 text-white transition flex items-center space-x-1.5 shadow-xs">
+                                <i class="fa-solid fa-play text-[9px]"></i>
+                                <span>Create Index & Re-Benchmark &rarr;</span>
+                            </button>
+                            <button onclick="dropCustomIndex('${s.index_name}', '${s.table}')" class="btn-lift px-3.5 py-1.5 text-xs font-semibold rounded-full bg-white hover:bg-neutral-100 border border-[#dedad0] text-neutral-600 transition">
+                                Drop
+                            </button>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-[#141414]">${s.title}</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#ece8df] text-neutral-700 font-semibold">${s.type}</span>
+                    </div>
+                    <p class="text-xs text-neutral-600 leading-relaxed">${s.rationale}</p>
+                    ${s.ddl ? `<pre class="p-2.5 rounded-xl bg-[#141414] text-emerald-400 font-mono text-xs overflow-x-auto shadow-inner">${s.ddl}</pre>` : ''}
+                    ${actionBtn}
+                `;
+                suggBox.appendChild(card);
+            });
+        }
+
+        // 5. Execution Plan Output
+        const explainPre = document.getElementById('customExplainOutput');
+        explainPre.innerText = data.plan?.explain_analyze || JSON.stringify(data.plan, null, 2);
+
+        // 6. Dataset Preview Table
+        const thead = document.getElementById('customTableHead');
+        const tbody = document.getElementById('customTableBody');
+        thead.innerHTML = '';
+        tbody.innerHTML = '';
+
+        if (data.columns && data.columns.length > 0) {
+            data.columns.forEach(col => {
+                const th = document.createElement('th');
+                th.className = 'py-2.5 px-3';
+                th.innerText = col;
+                thead.appendChild(th);
+            });
+
+            if (data.preview_rows && data.preview_rows.length > 0) {
+                data.preview_rows.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-[#f4efe4]/50 transition border-b border-[#e7e4dc]';
+                    row.forEach(cell => {
+                        const td = document.createElement('td');
+                        td.className = 'py-2 px-3 text-neutral-700 truncate max-w-xs';
+                        td.innerText = cell;
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="${data.columns.length}" class="py-3 text-center text-neutral-500">No rows returned.</td></tr>`;
+            }
+        }
+
+        // Scroll smoothly to results
+        resPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        // Update overall system status and audit trail
+        fetchSystemStatus();
+
+    } catch (err) {
+        console.error('Custom benchmark error:', err);
+        alert(`Benchmark failed: ${err.message}`);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-bolt text-[11px] text-yellow-400"></i> <span>Analyze & Benchmark SQL</span>`;
+    }
+}
+
+async function applyCustomIndex(indexName, tableName, columns) {
+    try {
+        const res = await fetch('/api/custom/create_index', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ index_name: indexName, table_name: tableName, columns: columns, action: 'CREATE' })
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert(`Index Applied: ${data.message}\nRe-running query now to demonstrate speedup!`);
+            runCustomBenchmark();
+        } else {
+            alert(`Index Error: ${data.error}`);
+        }
+    } catch (err) {
+        alert(`Failed to create index: ${err}`);
+    }
+}
+
+async function dropCustomIndex(indexName, tableName) {
+    try {
+        const res = await fetch('/api/custom/create_index', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ index_name: indexName, table_name: tableName, action: 'DROP' })
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert(`Index Dropped: ${data.message}\nRe-running query now to demonstrate unindexed baseline!`);
+            runCustomBenchmark();
+        } else {
+            alert(`Drop Error: ${data.error}`);
+        }
+    } catch (err) {
+        alert(`Failed to drop index: ${err}`);
     }
 }
